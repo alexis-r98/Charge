@@ -14,7 +14,7 @@ node charge/tests/calc.test.mjs
 ## Fichiers
 
 - `js/data-recipes.js` : 18 recettes de base + 23 dans `js/data-recipes-extra.js`, généré par `node charge/tools/build-recipes.mjs` (macros calculées depuis une table nutritionnelle) — 41 au total.
-- `js/foods.js` : aliments excluables (avocat, poisson, lactose, gluten…) + aliments libres.
+- `js/foods.js` : aliments excluables (avocat, poisson, produits laitiers…) + aliments libres. Lactose et gluten sont « adaptés » : rien n'est écarté, les ingrédients sont remplacés (lait sans lactose, whey isolate, avoine sans gluten, tamari…).
 - `js/figures.js` : figurines animées des 146 exercices (cinématique inverse, SVG/SMIL, hors ligne). Planche de contrôle : `/tools/figures.html` (`?motion=on` pour animer, `?all` pour tout voir).
 - `js/data-exercises.js` : 146 exercices — 71 salle (Basic-Fit / Matrix), 75 street workout / maison, 8 échelles de progression.
 - `js/calc.js` : objectif calorique (Mifflin-St Jeor + surplus), cibles de macros, portions (ajustement par créneau), échauffement, disques par côté, 1RM estimé.

@@ -6,7 +6,7 @@ import {
   lastPerformance, dayKey, uid, isAxial, templateFor, allowedEq, nextInFamily, isAvailable as canDo,
 } from './generator.js';
 import { renderWeight, weightActions, weightChange } from './weight.js';
-import { FOODS, blockedBy } from './foods.js';
+import { FOODS, blockedBy, adaptIngredients, adaptedFor } from './foods.js';
 import { figureSVG, videoURL } from './figures.js';
 import {
   ACTIVITY, SURPLUS, energyTarget, macroTargets, PORTIONS, scaleQty, fitPortions,
@@ -134,6 +134,9 @@ const allRecipes = () => [...RECIPES, ...S().customRecipes];
 const recipeById = (id) => allRecipes().find((r) => r.id === id);
 /** Aliments exclus contenus dans la recette ([] = OK). */
 const recipeBlocks = (r) => blockedBy(r, S().settings.excludedFoods, S().settings.customFoods);
+/** Ingrédients adaptés aux intolérances cochées (lactose, gluten). */
+const recipeIngs = (r) => adaptIngredients(r, S().settings.excludedFoods);
+const recipeAdapted = (r) => adaptedFor(r, S().settings.excludedFoods);
 const allowedRecipes = () => allRecipes().filter((r) => !recipeBlocks(r).length);
 
 function pickRecipe(slotKey, picks, avoid = []) {
@@ -294,7 +297,7 @@ function recipeGrid() {
     if (ui.filter === 'meal' && r.slot === 'gainer') return false;
     if (ui.filter === 'mine' && !r.custom) return false;
     if (!q) return true;
-    const hay = [r.name, r.note, ...(r.tags || []), ...r.ingredients.map((i) => i[1])].join(' ').toLowerCase();
+    const hay = [r.name, r.note, ...(r.tags || []), ...recipeIngs(r).map((i) => i[1])].join(' ').toLowerCase();
     return hay.includes(q);
   });
   const hidden = matching.filter((r) => recipeBlocks(r).length);
@@ -334,6 +337,7 @@ function foodsSheet() {
     return `
       ${sheetHead('Aliments exclus', 'Recettes')}
       <p class="muted" style="margin:0 0 16px">Les recettes qui en contiennent ne sont plus piochées dans ta journée.
+        Lactose et gluten n'écartent rien : leurs ingrédients sont remplacés (lait sans lactose, whey isolate, avoine sans gluten, tamari…).
         ${count ? `<b style="color:var(--text)">${count} recette${count > 1 ? 's' : ''} écartée${count > 1 ? 's' : ''}</b> sur ${allRecipes().length}.` : ''}</p>
       <div class="eq-grid">
         ${FOODS.map((f) => `
@@ -369,6 +373,8 @@ function recipeSheet(id, slotKey = null) {
       ${r.note ? `<p class="muted" style="margin:-4px 0 14px">${esc(r.note)}</p>` : ''}
       ${recipeBlocks(r).length ? `<div class="ctx-note" style="margin-bottom:12px;border-left-color:var(--danger)">${icon('ban')}
         <span>Contient <b>${esc(recipeBlocks(r).join(', '))}</b> : exclue de tes tirages.</span></div>` : ''}
+      ${recipeAdapted(r).length ? `<div class="ctx-note" style="margin-bottom:12px">${icon('check')}
+        <span>Adaptée <b>sans ${esc(recipeAdapted(r).join(' ni ').toLowerCase())}</b> : ingrédients remplacés, macros quasi identiques. Vérifie les étiquettes.</span></div>` : ''}
       <div class="detail-kcal">
         <span class="kcal">${fmt(sc.kcal)}<small>kcal</small></span>
         ${macrosLine(sc)}
@@ -381,7 +387,7 @@ function recipeSheet(id, slotKey = null) {
       ${r.tags?.length ? `<div class="tags" style="margin-top:12px">${r.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : ''}
       <div class="section">
         <h3 class="h-m eyebrow" style="margin-bottom:6px">Ingrédients${pf !== 1 ? ` · ×${fmt(pf)}` : ''}</h3>
-        <ul class="ing">${r.ingredients.map(([q, n]) => `<li><b>${esc(scaleQty(q, pf)) || '—'}</b><span>${esc(n)}</span></li>`).join('')}</ul>
+        <ul class="ing">${recipeIngs(r).map(([q, n]) => `<li><b>${esc(scaleQty(q, pf)) || '—'}</b><span>${esc(n)}</span></li>`).join('')}</ul>
       </div>
       <div class="section">
         <h3 class="eyebrow" style="margin-bottom:6px">Préparation</h3>
